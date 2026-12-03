@@ -387,7 +387,8 @@ window.kfTrackLead = function (formType, done) {
 };
 
 document.addEventListener('click', function (e) {
-  var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"]') : null;
+  // A text tap is the same lead as a call: Kevin's line is a mobile.
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"], a[href^="sms:"]') : null;
   if (!a) return;
   try {
     var num = a.getAttribute('href');
@@ -530,35 +531,25 @@ dots.forEach(function (d, i) {
 
 window.addEventListener('resize', function () { goToSlide(currentSlide); });
 
-/* ── Property Search (redirects to Zillow) ── */
-var searchForm = document.querySelector('form[data-search]');
-if (searchForm) {
-  searchForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var area = searchForm.querySelector('[name="area"]').value;
-    var minPrice = searchForm.querySelector('[name="min_price"]').value;
-    var maxPrice = searchForm.querySelector('[name="max_price"]').value;
-    var beds = searchForm.querySelector('[name="beds"]').value;
-    var type = searchForm.querySelector('[name="type"]').value;
-
-    // Build Zillow URL. Example: /homes/for_sale/south-tampa-tampa-fl/3-_beds/500000-1000000_price/
-    var slug = area || 'tampa-fl';
-    var path = 'https://www.zillow.com/homes/for_sale/' + slug + '/';
-    var filters = [];
-    if (beds) filters.push(beds + '-_beds');
-    if (minPrice || maxPrice) {
-      var min = minPrice || '0';
-      var max = maxPrice || '10000000';
-      filters.push(min + '-' + max + '_price');
-    }
-    if (type === 'house') filters.push('house_type');
-    if (type === 'condo') filters.push('condo_type');
-    if (type === 'townhouse') filters.push('townhouse_type');
-    if (filters.length) path += filters.join('/') + '/';
-
-    window.open(path, '_blank', 'noopener');
+/* ── Home Match presets ──
+   The search form used to build a Zillow URL and open it in a new tab, which
+   handed Kevin's own visitors to Zillow's Premier Agents. It is now a lead
+   form (data-ajax, form_type home-search). The popular-search tiles prefill
+   it instead of linking out. */
+document.querySelectorAll('[data-preset-area], [data-preset-type], [data-preset-max]').forEach(function (tile) {
+  tile.addEventListener('click', function () {
+    var f = document.getElementById('home-match');
+    if (!f) return;
+    [['area', tile.dataset.presetArea], ['type', tile.dataset.presetType], ['max_price', tile.dataset.presetMax]].forEach(function (pair) {
+      var el = f.querySelector('[name="' + pair[0] + '"]');
+      if (el && pair[1] !== undefined) el.value = pair[1];
+    });
+    var interest = f.querySelector('[name="interest"]');
+    var title = tile.querySelector('h3');
+    if (interest && title) interest.value = title.textContent.trim();
+    setTimeout(function () { var n = f.querySelector('[name="first_name"]'); if (n) n.focus({ preventScroll: true }); }, 400);
   });
-}
+});
 
 /* ── Recommendation Wizard ── */
 var wizardForm = document.querySelector('form[data-wizard]');
@@ -870,12 +861,11 @@ document.querySelectorAll('form[data-resource]').forEach(function (rForm) {
 })();
 
 /* ── Contact Form (AJAX submit) ── */
-var form = document.querySelector('form[data-ajax]');
-if (form) {
+document.querySelectorAll('form[data-ajax]').forEach(function (form) {
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     var btn = form.querySelector('.form-submit');
-    var status = document.getElementById('form-status');
+    var status = form.querySelector('.form-status') || document.getElementById('form-status');
     var originalLabel = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Sending...';
@@ -885,7 +875,7 @@ if (form) {
     new FormData(form).forEach(function (v, k) { data[k] = v; });
 
     // reCAPTCHA v3 token: form-notify rejects without it (loader is at top of file)
-    data.recaptcha_token = await waitForRecaptchaToken('contact');
+    data.recaptcha_token = await waitForRecaptchaToken((data.form_type || 'contact').replace(/[^A-Za-z_]/g, '_'));
 
     // Spread LAST so a same-named form field can't clobber the attribution.
     try { Object.assign(data, getSourceAttribution()); } catch (e) { console.warn('source-attr:', e); }
@@ -915,4 +905,45 @@ if (form) {
       btn.textContent = originalLabel;
     }
   });
-}
+});
+
+/* ── Mobile Call / Text bar ──
+   Many buyers will text a stranger before they will call one, and the site
+   had no text option anywhere. 727-410-8599 is an AT&T mobile (Twilio line
+   type lookup 2026-12-03), so texts reach Kevin directly. Phones only; taps
+   are tracked by the tel:/sms: listener above. */
+(function () {
+  if (document.querySelector('.kf-callbar')) return;
+  var bar = document.createElement('div');
+  bar.className = 'kf-callbar';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Contact Kevin');
+  bar.innerHTML =
+    '<a href="tel:7274108599" class="kf-callbar-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Call Kevin</a>' +
+    '<a href="sms:+17274108599" class="kf-callbar-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Text Kevin</a>';
+  document.body.appendChild(bar);
+  document.body.classList.add('has-callbar');
+})();
+
+/* ── Homepage quick start: hero buttons pick the form's mode ── */
+(function () {
+  var f = document.querySelector('.quick-start-form');
+  if (!f) return;
+  var label = f.querySelector('label[for="qs-where"]');
+  var where = f.querySelector('#qs-where');
+  function sync() {
+    var buy = f.querySelector('input[name="form_type"]:checked').value === 'home-search';
+    if (label) label.textContent = buy ? label.dataset.buy : label.dataset.sell;
+    if (where) where.setAttribute('autocomplete', buy ? 'off' : 'street-address');
+  }
+  f.querySelectorAll('input[name="form_type"]').forEach(function (r) { r.addEventListener('change', sync); });
+  document.querySelectorAll('[data-quick]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var v = btn.dataset.quick === 'buy' ? 'home-search' : 'home-value-quick';
+      var r = f.querySelector('input[name="form_type"][value="' + v + '"]');
+      if (r) { r.checked = true; sync(); }
+      setTimeout(function () { var n = f.querySelector('#qs-first'); if (n) n.focus({ preventScroll: true }); }, 450);
+    });
+  });
+  sync();
+})();

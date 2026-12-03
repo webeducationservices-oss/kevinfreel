@@ -316,15 +316,52 @@
         <h1>Your Trusted Partner in<br class="desk-break"> Tampa Bay Real Estate</h1>
         <p class="hero-sub">With over 1,200 homes, condos, bungalows, townhomes, and investment properties sold in and around Tampa Bay, I know the Tampa Bay market better than most Realtors.</p>
         <div class="hero-btns">
-          <a href="tel:7274108599" class="btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-            Call Kevin
-          </a>
-          <a href="#about" class="btn-outline">
-            Learn More
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </a>
+          <a href="#quick-start" class="btn-primary" data-quick="sell">What&rsquo;s My Home or Lot Worth?</a>
+          <a href="#quick-start" class="btn-outline" data-quick="buy">Find Me a Home</a>
         </div>
+        <p class="hero-callline">Or call or text Kevin: <a href="tel:7274108599">727-410-8599</a></p>
+      </div>
+    </section>
+
+    <!-- ── QUICK START: the homepage had no form at all ── -->
+    <section class="content-section quick-start" id="quick-start" aria-label="Get started with Kevin">
+      <div class="content-inner">
+        <div class="content-intro">
+          <p class="section-label">Start Here</p>
+          <h2 class="section-heading">Two Ways Kevin Can Help Today</h2>
+          <p class="section-sub">Tell him what you need. He replies personally, usually the same day.</p>
+        </div>
+        <form class="quick-start-form" action="https://myaieditor.com/api/form-notify" method="POST" data-ajax>
+          <input type="hidden" name="site_slug" value="kevin-freel">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" data-lpignore="true" data-1p-ignore>
+          <fieldset class="qs-choice">
+            <legend class="sr-only">What do you need?</legend>
+            <label class="qs-card"><input type="radio" name="form_type" value="home-value-quick" checked><span><strong>What&rsquo;s my home or lot worth?</strong><em>A real number from comparable sales on your block, including teardown and lot value.</em></span></label>
+            <label class="qs-card"><input type="radio" name="form_type" value="home-search"><span><strong>Find me a home</strong><em>Matches sent to you, including new builds before they reach Zillow.</em></span></label>
+          </fieldset>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="qs-first">First name</label>
+              <input type="text" id="qs-first" name="first_name" autocomplete="given-name" required>
+            </div>
+            <div class="form-group">
+              <label for="qs-phone">Mobile phone</label>
+              <input type="tel" id="qs-phone" name="phone" autocomplete="tel" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="qs-email">Email</label>
+              <input type="email" id="qs-email" name="email" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+              <label for="qs-where" data-sell="Property address" data-buy="Area or neighborhood you want">Property address</label>
+              <input type="text" id="qs-where" name="address_or_area" autocomplete="street-address">
+            </div>
+          </div>
+          <button type="submit" class="form-submit">Send to Kevin</button>
+          <p class="form-status" aria-live="polite"></p>
+        </form>
       </div>
     </section>
 

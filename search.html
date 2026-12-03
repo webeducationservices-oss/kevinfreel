@@ -331,30 +331,35 @@
       <div class="page-hero-inner">
         <p class="hero-label">Property Search</p>
         <h1>Find Your Tampa Bay Home</h1>
-        <p class="page-hero-sub">Search thousands of Tampa Bay listings. Filter by area, price, and property type — or call Kevin for off-market opportunities.</p>
+        <p class="page-hero-sub">Tell Kevin what you want and he sends you the homes that fit, including new builds and coming-soon listings before they reach Zillow.</p>
       </div>
 
       <!-- ── SEARCH PANEL ── -->
       <div class="search-hero-panel reveal">
-        <h2>Quick Search</h2>
-        <p>Enter your criteria and we'll show you live listings on Zillow.</p>
-        <form data-search>
+        <h2>Get Matched Homes</h2>
+        <p>Pick what matters. Kevin replies personally, usually the same day.</p>
+        <form id="home-match" action="https://myaieditor.com/api/form-notify" method="POST" data-ajax>
+          <input type="hidden" name="site_slug" value="kevin-freel">
+          <input type="hidden" name="form_type" value="home-search">
+          <input type="hidden" name="interest" value="">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" data-lpignore="true" data-1p-ignore>
           <div class="search-form-grid">
             <div class="form-group">
               <label for="search-area">Area</label>
               <select id="search-area" name="area">
-                <option value="tampa-fl">All Tampa Bay</option>
-                <option value="south-tampa-tampa-fl">South Tampa</option>
-                <option value="tampa-fl/hyde-park">Hyde Park</option>
-                <option value="st-petersburg-fl">St. Petersburg</option>
-                <option value="clearwater-fl">Clearwater</option>
-                <option value="dunedin-fl">Dunedin</option>
-                <option value="palm-harbor-fl">Palm Harbor</option>
-                <option value="safety-harbor-fl">Safety Harbor</option>
-                <option value="odessa-fl">Odessa</option>
-                <option value="lutz-fl">Lutz</option>
-                <option value="tampa-fl/beaches">The Beaches</option>
-                <option value="countryside-clearwater-fl">Countryside</option>
+                <option value="Anywhere in Tampa Bay">Anywhere in Tampa Bay</option>
+                <option value="South Tampa">South Tampa</option>
+                <option value="Hyde Park">Hyde Park</option>
+                <option value="Downtown Tampa">Downtown Tampa</option>
+                <option value="St. Petersburg">St. Petersburg</option>
+                <option value="Clearwater">Clearwater</option>
+                <option value="Dunedin">Dunedin</option>
+                <option value="Palm Harbor">Palm Harbor</option>
+                <option value="Safety Harbor">Safety Harbor</option>
+                <option value="Odessa">Odessa</option>
+                <option value="Lutz">Lutz</option>
+                <option value="The Beaches">The Beaches</option>
+                <option value="Countryside">Countryside</option>
               </select>
             </div>
             <div class="form-group">
@@ -400,13 +405,39 @@
             <label for="search-type">Property Type</label>
             <select id="search-type" name="type">
               <option value="">Any Type</option>
-              <option value="house">Single Family Home</option>
-              <option value="condo">Condo</option>
-              <option value="townhouse">Townhome</option>
+              <option value="Single family home">Single family home</option>
+              <option value="Condo">Condo</option>
+              <option value="Townhome">Townhome</option>
+              <option value="New construction">New construction</option>
             </select>
           </div>
-          <button type="submit" class="search-submit">Search Listings</button>
-          <p class="search-note">Opens results on Zillow in a new tab. Call Kevin at <a href="tel:7274108599">727-410-8599</a> for exclusive and off-market listings.</p>
+          <div class="search-form-grid">
+            <div class="form-group">
+              <label for="hm-first">First name</label>
+              <input type="text" id="hm-first" name="first_name" autocomplete="given-name" required>
+            </div>
+            <div class="form-group">
+              <label for="hm-phone">Mobile phone</label>
+              <input type="tel" id="hm-phone" name="phone" autocomplete="tel" required>
+            </div>
+            <div class="form-group">
+              <label for="hm-email">Email</label>
+              <input type="email" id="hm-email" name="email" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+              <label for="hm-when">When are you moving?</label>
+              <select id="hm-when" name="timeline">
+                <option value="">Not sure yet</option>
+                <option value="ASAP">As soon as possible</option>
+                <option value="1-3 months">1 to 3 months</option>
+                <option value="3-6 months">3 to 6 months</option>
+                <option value="6+ months">6 months or more</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="search-submit form-submit">Send Me Matches</button>
+          <p class="form-status" aria-live="polite"></p>
+          <p class="search-note">Rather talk now? Call or text Kevin at <a href="tel:7274108599">727-410-8599</a>. Want to browse? See <a href="/listings/">Kevin&rsquo;s current listings</a>.</p>
         </form>
       </div>
     </section>
@@ -417,50 +448,50 @@
         <div class="content-intro reveal">
           <p class="section-label">Popular Searches</p>
           <h2 class="section-heading">Curated Tampa Bay Listings</h2>
-          <p class="section-sub">Jump straight into the most-requested searches across Tampa Bay. Each tile takes you to a live, pre-filtered Zillow results page.</p>
+          <p class="section-sub">Jump straight into the most-requested searches across Tampa Bay. Pick one and Kevin will send you what is available right now, including homes that are not on Zillow yet.</p>
         </div>
         <div class="popular-grid">
 
-          <a href="https://www.zillow.com/homes/for_sale/tampa-fl/waterview_att/" target="_blank" rel="noopener noreferrer" class="search-tile reveal">
+          <a href="#home-match" class="search-tile reveal" data-preset-area="Anywhere in Tampa Bay" data-preset-type="">
             <p class="tile-label">Waterfront</p>
             <h3>Waterfront Homes</h3>
             <p>Homes with water access across Tampa Bay.</p>
-            <span class="tile-arrow">View Listings →</span>
+            <span class="tile-arrow">Send Me These →</span>
           </a>
 
-          <a href="https://www.zillow.com/homes/for_sale/south-tampa-tampa-fl/1000000-_price/" target="_blank" rel="noopener noreferrer" class="search-tile reveal">
+          <a href="#home-match" class="search-tile reveal" data-preset-area="South Tampa" data-preset-type="">
             <p class="tile-label">Luxury</p>
             <h3>$1M+ Estates in South Tampa</h3>
             <p>Upscale homes in Hyde Park, Bayshore, and more.</p>
-            <span class="tile-arrow">View Listings →</span>
+            <span class="tile-arrow">Send Me These →</span>
           </a>
 
-          <a href="https://www.zillow.com/homes/for_sale/clearwater-fl/" target="_blank" rel="noopener noreferrer" class="search-tile reveal">
+          <a href="#home-match" class="search-tile reveal" data-preset-area="The Beaches" data-preset-type="">
             <p class="tile-label">Beaches</p>
             <h3>Homes Near the Beach</h3>
             <p>Clearwater, St. Pete Beach, and beyond.</p>
-            <span class="tile-arrow">View Listings →</span>
+            <span class="tile-arrow">Send Me These →</span>
           </a>
 
-          <a href="https://www.zillow.com/homes/for_sale/tampa-fl/0-400000_price/" target="_blank" rel="noopener noreferrer" class="search-tile reveal">
+          <a href="#home-match" class="search-tile reveal" data-preset-area="Anywhere in Tampa Bay" data-preset-type="" data-preset-max="400000">
             <p class="tile-label">Starter</p>
             <h3>Under $400k</h3>
             <p>First-time buyer homes across Tampa Bay.</p>
-            <span class="tile-arrow">View Listings →</span>
+            <span class="tile-arrow">Send Me These →</span>
           </a>
 
-          <a href="https://www.zillow.com/homes/for_sale/tampa-fl/condo_type/" target="_blank" rel="noopener noreferrer" class="search-tile reveal">
+          <a href="#home-match" class="search-tile reveal" data-preset-area="Downtown Tampa" data-preset-type="Condo">
             <p class="tile-label">Condos</p>
             <h3>Downtown Condos</h3>
             <p>High-rise condo living in Tampa and St. Pete.</p>
-            <span class="tile-arrow">View Listings →</span>
+            <span class="tile-arrow">Send Me These →</span>
           </a>
 
-          <a href="https://www.zillow.com/homes/for_sale/odessa-fl/new-construction/" target="_blank" rel="noopener noreferrer" class="search-tile reveal">
+          <a href="#home-match" class="search-tile reveal" data-preset-area="Anywhere in Tampa Bay" data-preset-type="New construction">
             <p class="tile-label">New Builds</p>
             <h3>New Construction</h3>
             <p>Move-in ready new homes in Odessa, Lutz, and Wesley Chapel.</p>
-            <span class="tile-arrow">View Listings →</span>
+            <span class="tile-arrow">Send Me These →</span>
           </a>
 
         </div>
