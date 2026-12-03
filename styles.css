@@ -3943,3 +3943,31 @@ body:has(.hero) .nav:not(.scrolled) {
   margin-bottom: 0.2rem;
   color: var(--navy);
 }
+
+/* ── Lead capture quick wins (2026-12-03) ── */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+.hero-callline { margin-top: 1.25rem; color: rgba(255,255,255,0.85); font-size: 0.9375rem; }
+.hero-callline a { color: var(--white); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.quick-start { background: var(--bg-alt); }
+.quick-start-form { max-width: 760px; margin: 0 auto; background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: clamp(1.25rem, 4vw, 2.25rem); }
+.qs-choice { border: 0; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; }
+.qs-card { display: flex; gap: 0.75rem; align-items: flex-start; border: 2px solid var(--border); border-radius: 8px; padding: 1rem; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+.qs-card input { margin-top: 0.3rem; accent-color: var(--gold); flex-shrink: 0; }
+.qs-card strong { display: block; color: var(--text); font-size: 1rem; margin-bottom: 0.25rem; }
+.qs-card em { display: block; font-style: normal; color: var(--text-muted); font-size: 0.875rem; line-height: 1.5; }
+.qs-card:has(input:checked) { border-color: var(--gold); background: #fdf3f4; }
+.qs-card:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 640px) { .qs-choice { grid-template-columns: 1fr; } }
+
+/* Phones only: sticky Call / Text bar injected by components.js */
+.kf-callbar { display: none; }
+@media (max-width: 768px) {
+  .kf-callbar { display: grid; grid-template-columns: 1fr 1fr; position: fixed; left: 0; right: 0; bottom: 0; z-index: 90; background: var(--navy); border-top: 1px solid rgba(255,255,255,0.12); padding-bottom: env(safe-area-inset-bottom); }
+  .kf-callbar a { display: flex; align-items: center; justify-content: center; gap: 0.5rem; padding: 0.95rem 0.5rem; color: var(--white); font-weight: 600; font-size: 1rem; }
+  .kf-callbar a + a { border-left: 1px solid rgba(255,255,255,0.15); }
+  .kf-callbar-call { background: var(--gold); }
+  .kf-callbar svg { width: 18px; height: 18px; }
+  body.has-callbar { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+}
