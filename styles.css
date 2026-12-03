@@ -3971,3 +3971,6 @@ body:has(.hero) .nav:not(.scrolled) {
   .kf-callbar svg { width: 18px; height: 18px; }
   body.has-callbar { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
 }
+@media (max-width: 768px) {
+  body.has-callbar .grecaptcha-badge { bottom: calc(70px + env(safe-area-inset-bottom)) !important; }
+}
