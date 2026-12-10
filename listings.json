@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T21:49:57Z",
+  "updated_at": "2026-12-10T00:41:40Z",
   "count": 7,
   "listings": [
     {
@@ -58,8 +58,8 @@
       "city": "Tampa",
       "state": "FL",
       "zip": "33609",
-      "price_display": "$799,990",
-      "price": 799990,
+      "price_display": "$775,900",
+      "price": 775900,
       "beds": 4,
       "baths": 3,
       "sqft_or_acres": "2,087 sq. ft.",
