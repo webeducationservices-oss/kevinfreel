@@ -67,12 +67,8 @@
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
-    gtag('consent', 'default', {
-      'analytics_storage': 'granted',
-      'ad_storage': 'denied',
-      'ad_user_data': 'denied',
-      'ad_personalization': 'denied'
-    });
+    gtag('consent', 'default', { 'ad_storage': 'denied', 'ad_user_data': 'denied', 'ad_personalization': 'denied', 'analytics_storage': 'denied', 'wait_for_update': 500, 'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'] });
+    gtag('consent', 'default', { 'ad_storage': 'granted', 'ad_user_data': 'granted', 'ad_personalization': 'granted', 'analytics_storage': 'granted' });
   </script>
   <!-- Google Tag Manager -->
   <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -320,15 +316,52 @@
         <h1>Your Trusted Partner in<br class="desk-break"> Tampa Bay Real Estate</h1>
         <p class="hero-sub">With over 1,200 homes, condos, bungalows, townhomes, and investment properties sold in and around Tampa Bay, I know the Tampa Bay market better than most Realtors.</p>
         <div class="hero-btns">
-          <a href="tel:7274108599" class="btn-primary">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
-            Call Kevin
-          </a>
-          <a href="#about" class="btn-outline">
-            Learn More
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-          </a>
+          <a href="#quick-start" class="btn-primary" data-quick="sell">What&rsquo;s My Home or Lot Worth?</a>
+          <a href="#quick-start" class="btn-outline" data-quick="buy">Find Me a Home</a>
         </div>
+        <p class="hero-callline">Or call or text Kevin: <a href="tel:7274108599">727-410-8599</a></p>
+      </div>
+    </section>
+
+    <!-- ── QUICK START: the homepage had no form at all ── -->
+    <section class="content-section quick-start" id="quick-start" aria-label="Get started with Kevin">
+      <div class="content-inner">
+        <div class="content-intro">
+          <p class="section-label">Start Here</p>
+          <h2 class="section-heading">Two Ways Kevin Can Help Today</h2>
+          <p class="section-sub">Tell him what you need. He replies personally, usually the same day.</p>
+        </div>
+        <form class="quick-start-form" action="https://myaieditor.com/api/form-notify" method="POST" data-ajax>
+          <input type="hidden" name="site_slug" value="kevin-freel">
+          <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" data-lpignore="true" data-1p-ignore>
+          <fieldset class="qs-choice">
+            <legend class="sr-only">What do you need?</legend>
+            <label class="qs-card"><input type="radio" name="form_type" value="home-value-quick" checked><span><strong>What&rsquo;s my home or lot worth?</strong><em>A real number from comparable sales on your block, including teardown and lot value.</em></span></label>
+            <label class="qs-card"><input type="radio" name="form_type" value="home-search"><span><strong>Find me a home</strong><em>Matches sent to you, including new builds before they reach Zillow.</em></span></label>
+          </fieldset>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="qs-first">First name</label>
+              <input type="text" id="qs-first" name="first_name" autocomplete="given-name" required>
+            </div>
+            <div class="form-group">
+              <label for="qs-phone">Mobile phone</label>
+              <input type="tel" id="qs-phone" name="phone" autocomplete="tel" required>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="qs-email">Email</label>
+              <input type="email" id="qs-email" name="email" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+              <label for="qs-where" data-sell="Property address" data-buy="Area or neighborhood you want">Property address</label>
+              <input type="text" id="qs-where" name="address_or_area" autocomplete="street-address">
+            </div>
+          </div>
+          <button type="submit" class="form-submit">Send to Kevin</button>
+          <p class="form-status" aria-live="polite"></p>
+        </form>
       </div>
     </section>
 
@@ -539,7 +572,7 @@
         <div class="content-intro reveal">
           <p class="section-label">Active Listings</p>
           <h2 class="section-heading">Kevin's Current Listings</h2>
-          <p class="section-sub">6 homes currently for sale with Kevin, synced daily from Century 21. <a href="/listings/" style="color:var(--gold);font-weight:600;">See all active listings →</a></p>
+          <p class="section-sub">7 homes currently for sale with Kevin, synced daily from Century 21. <a href="/listings/" style="color:var(--gold);font-weight:600;">See all active listings →</a></p>
         </div>
         <div class="popular-grid listings-grid">
           <article class="listing-card">
@@ -548,7 +581,7 @@
               <img src="/images/listings/TB8510373.webp" alt="1715 W Carmen Street, Tampa, FL" loading="lazy" width="1200" height="900">
             </div>
             <div class="listing-card-body">
-              <div class="listing-price">$1,650,000</div>
+              <div class="listing-price">$1,500,000</div>
               <h3 class="listing-address">1715 W Carmen Street</h3>
               <p class="listing-location">Tampa, FL 33606</p>
               <p class="listing-meta">3 Beds &middot; 2 Baths &middot; 1,286 sq. ft.</p>
@@ -559,24 +592,10 @@
           <article class="listing-card">
             <div class="listing-card-image">
               <span class="listing-badge">Active</span>
-              <img src="/images/listings/TB8366062.webp" alt="16315 Mcglamery Road, Odessa, FL" loading="lazy" width="1200" height="900">
-            </div>
-            <div class="listing-card-body">
-              <div class="listing-price">$1,300,000</div>
-              <h3 class="listing-address">16315 Mcglamery Road</h3>
-              <p class="listing-location">Odessa, FL 33556</p>
-              <p class="listing-meta">Lot: 5.06 Acres</p>
-              <p class="listing-mls">MLS# TB8366062</p>
-              <a href="https://www.century21.com/homes/detail/fl/odessa/16315-mcglamery-rd/lid-P00800000GpTDzMsMEy962WmdgTIOpoRd2fl09WN" target="_blank" rel="noopener noreferrer" class="listing-cta">View Details →</a>
-            </div>
-          </article>
-          <article class="listing-card">
-            <div class="listing-card-image">
-              <span class="listing-badge">Active</span>
               <img src="/images/listings/TB8518724.webp" alt="6705 S Himes Avenue, Tampa, FL" loading="lazy" width="1200" height="900">
             </div>
             <div class="listing-card-body">
-              <div class="listing-price">$1,289,000</div>
+              <div class="listing-price">$1,249,900</div>
               <h3 class="listing-address">6705 S Himes Avenue</h3>
               <p class="listing-location">Tampa, FL 33611</p>
               <p class="listing-meta">4 Beds &middot; 4 Baths &middot; 3,162 sq. ft.</p>
@@ -587,15 +606,29 @@
           <article class="listing-card">
             <div class="listing-card-image">
               <span class="listing-badge">Active</span>
-              <img src="/images/listings/TB8544421.webp" alt="3809 W Horatio Street, Tampa, FL" loading="lazy" width="1200" height="900">
+              <img src="/images/listings/TB8366062.webp" alt="16315 Mcglamery Road, Odessa, FL" loading="lazy" width="1200" height="900">
             </div>
             <div class="listing-card-body">
-              <div class="listing-price">$650,000</div>
-              <h3 class="listing-address">3809 W Horatio Street</h3>
+              <div class="listing-price">$1,200,000</div>
+              <h3 class="listing-address">16315 Mcglamery Road</h3>
+              <p class="listing-location">Odessa, FL 33556</p>
+              <p class="listing-meta">Lot: 5.06 Acres</p>
+              <p class="listing-mls">MLS# TB8366062</p>
+              <a href="https://www.century21.com/homes/detail/fl/odessa/16315-mcglamery-rd/lid-P00800000GpTDzMsMEy962WmdgTIOpoRd2fl09WN" target="_blank" rel="noopener noreferrer" class="listing-cta">View Details →</a>
+            </div>
+          </article>
+          <article class="listing-card">
+            <div class="listing-card-image">
+              <span class="listing-badge">Active</span>
+              <img src="/images/listings/TB8556812.webp" alt="212 S Bradford Avenue, Tampa, FL" loading="lazy" width="1200" height="900">
+            </div>
+            <div class="listing-card-body">
+              <div class="listing-price">$775,900</div>
+              <h3 class="listing-address">212 S Bradford Avenue</h3>
               <p class="listing-location">Tampa, FL 33609</p>
-              <p class="listing-meta">3 Beds &middot; 2 Baths &middot; 1,671 sq. ft.</p>
-              <p class="listing-mls">MLS# TB8544421</p>
-              <a href="https://www.century21.com/homes/detail/fl/tampa/3809-w-horatio-st/lid-P00800000HGcgGEutNJRaZGfmWSpnhWv3AxwZvTC" target="_blank" rel="noopener noreferrer" class="listing-cta">View Details →</a>
+              <p class="listing-meta">4 Beds &middot; 3 Baths &middot; 2,087 sq. ft.</p>
+              <p class="listing-mls">MLS# TB8556812</p>
+              <a href="https://www.century21.com/homes/detail/fl/tampa/212-s-bradford-ave/lid-P00800000HIayxTW9qEAwP0vsXXIusKvyPjFliUO" target="_blank" rel="noopener noreferrer" class="listing-cta">View Details →</a>
             </div>
           </article>
           <article class="listing-card">
@@ -604,7 +637,7 @@
               <img src="/images/listings/TB8506425.webp" alt="606 S Glen Avenue #10, Tampa, FL" loading="lazy" width="1200" height="900">
             </div>
             <div class="listing-card-body">
-              <div class="listing-price">$425,000</div>
+              <div class="listing-price">$407,000</div>
               <h3 class="listing-address">606 S Glen Avenue #10</h3>
               <p class="listing-location">Tampa, FL 33609</p>
               <p class="listing-meta">2 Beds &middot; 3 Baths &middot; 1,360 sq. ft.</p>
@@ -628,7 +661,7 @@
           </article>
         </div>
         <div class="featured-listings-more">
-          <a href="/listings/" class="btn-primary">View All 6 Listings</a>
+          <a href="/listings/" class="btn-primary">View All 7 Listings</a>
         </div>
       </div>
     </section>

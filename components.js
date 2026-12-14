@@ -335,6 +335,69 @@ try { getSourceAttribution(); } catch (e) {}
    and utm params are long gone. */
 try { getSourceAttribution(); } catch (e) { /* attribution is best-effort */ }
 
+/* ── Conversion tracking ─────────────────────────────────────────────
+   Kevin's Tag Manager container (GTM-5PP6R6HL) cannot be edited by WES, and
+   for months it reported no phone taps and no form leads at all, so Google Ads
+   had nothing to optimize toward. These fire directly instead:
+
+     phone tap      -> Ads "Website Phone Tap" + GA4 phone_click
+     accepted lead  -> Ads "Website Lead Form" + GA4 generate_lead
+
+   A lead fires ONLY after form-notify has accepted it, never on submit, so
+   spam and failed sends are not counted. Redirects wait for the conversion to
+   send (event_callback) but never longer than one second, so a blocked tag
+   cannot strand a visitor on the form.
+
+   If the old GTM import (form_submission / tel: linkClick tags) is ever
+   published, it will DOUBLE COUNT these. Remove one or the other. */
+var KF_ADS_ID = 'AW-429070132';
+var KF_GA4_ID = 'G-GP6Y589211';
+var KF_CONV = {
+  lead:  'AW-429070132/-QLeCLm97ZUdELSuzMwB',
+  phone: 'AW-429070132/tetsCLy97ZUdELSuzMwB'
+};
+(function () {
+  window.dataLayer = window.dataLayer || [];
+  if (typeof window.gtag !== 'function') {
+    window.gtag = function () { window.dataLayer.push(arguments); };
+  }
+  if (!document.querySelector('script[src*="gtag/js?id=' + KF_ADS_ID + '"]')) {
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + KF_ADS_ID;
+    document.head.appendChild(s);
+  }
+  gtag('js', new Date());
+  gtag('config', KF_ADS_ID);
+})();
+
+window.kfTrackLead = function (formType, done) {
+  var finished = false;
+  function finish() {
+    if (finished) return;
+    finished = true;
+    if (typeof done === 'function') done();
+  }
+  try {
+    window.dataLayer.push({ event: 'generate_lead', form_type: formType, form_location: window.location.pathname });
+    gtag('event', 'generate_lead', { send_to: KF_GA4_ID, form_type: formType });
+    gtag('event', 'conversion', { send_to: KF_CONV.lead, event_callback: finish });
+  } catch (e) { /* tracking is never allowed to break a lead */ }
+  setTimeout(finish, 1000);
+};
+
+document.addEventListener('click', function (e) {
+  // A text tap is the same lead as a call: Kevin's line is a mobile.
+  var a = e.target && e.target.closest ? e.target.closest('a[href^="tel:"], a[href^="sms:"]') : null;
+  if (!a) return;
+  try {
+    var num = a.getAttribute('href');
+    window.dataLayer.push({ event: 'phone_click', link_url: num, form_location: window.location.pathname });
+    gtag('event', 'phone_click', { send_to: KF_GA4_ID, link_url: num });
+    gtag('event', 'conversion', { send_to: KF_CONV.phone });
+  } catch (err) { /* never block the dial */ }
+}, true);
+
 /* ── Mobile Menu ── */
 const menuBtn = document.getElementById('menu-btn');
 const mobileMenu = document.getElementById('mobile-menu');
@@ -468,35 +531,25 @@ dots.forEach(function (d, i) {
 
 window.addEventListener('resize', function () { goToSlide(currentSlide); });
 
-/* ── Property Search (redirects to Zillow) ── */
-var searchForm = document.querySelector('form[data-search]');
-if (searchForm) {
-  searchForm.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var area = searchForm.querySelector('[name="area"]').value;
-    var minPrice = searchForm.querySelector('[name="min_price"]').value;
-    var maxPrice = searchForm.querySelector('[name="max_price"]').value;
-    var beds = searchForm.querySelector('[name="beds"]').value;
-    var type = searchForm.querySelector('[name="type"]').value;
-
-    // Build Zillow URL. Example: /homes/for_sale/south-tampa-tampa-fl/3-_beds/500000-1000000_price/
-    var slug = area || 'tampa-fl';
-    var path = 'https://www.zillow.com/homes/for_sale/' + slug + '/';
-    var filters = [];
-    if (beds) filters.push(beds + '-_beds');
-    if (minPrice || maxPrice) {
-      var min = minPrice || '0';
-      var max = maxPrice || '10000000';
-      filters.push(min + '-' + max + '_price');
-    }
-    if (type === 'house') filters.push('house_type');
-    if (type === 'condo') filters.push('condo_type');
-    if (type === 'townhouse') filters.push('townhouse_type');
-    if (filters.length) path += filters.join('/') + '/';
-
-    window.open(path, '_blank', 'noopener');
+/* ── Home Match presets ──
+   The search form used to build a Zillow URL and open it in a new tab, which
+   handed Kevin's own visitors to Zillow's Premier Agents. It is now a lead
+   form (data-ajax, form_type home-search). The popular-search tiles prefill
+   it instead of linking out. */
+document.querySelectorAll('[data-preset-area], [data-preset-type], [data-preset-max]').forEach(function (tile) {
+  tile.addEventListener('click', function () {
+    var f = document.getElementById('home-match');
+    if (!f) return;
+    [['area', tile.dataset.presetArea], ['type', tile.dataset.presetType], ['max_price', tile.dataset.presetMax]].forEach(function (pair) {
+      var el = f.querySelector('[name="' + pair[0] + '"]');
+      if (el && pair[1] !== undefined) el.value = pair[1];
+    });
+    var interest = f.querySelector('[name="interest"]');
+    var title = tile.querySelector('h3');
+    if (interest && title) interest.value = title.textContent.trim();
+    setTimeout(function () { var n = f.querySelector('[name="first_name"]'); if (n) n.focus({ preventScroll: true }); }, 400);
   });
-}
+});
 
 /* ── Recommendation Wizard ── */
 var wizardForm = document.querySelector('form[data-wizard]');
@@ -607,6 +660,10 @@ document.querySelectorAll('form[data-resource]').forEach(function (rForm) {
         // GTM conversion event
         window.dataLayer = window.dataLayer || [];
         window.dataLayer.push({ event: 'form_submission', form_type: 'resource-' + slug, form_location: window.location.pathname });
+        // The home-valuation magnet navigates away below, so it fires its own
+        // conversion with a callback; every other magnet stays on the page.
+        var hvRedirect = !(json.next && pdfTab && pdfMagnets[slug]) && json.next && slug === 'home-valuation';
+        if (!hvRedirect && window.kfTrackLead) window.kfTrackLead('resource-' + slug);
 
         // Handle redirect / PDF open
         if (json.next && pdfTab && pdfMagnets[slug]) {
@@ -614,8 +671,11 @@ document.querySelectorAll('form[data-resource]').forEach(function (rForm) {
           pdfTab.location.href = json.next;
           if (status) { status.textContent = 'Your guide is opening in a new tab. Check your email too!'; status.className = 'resource-status success'; }
         } else if (json.next && slug === 'home-valuation') {
-          // Home valuation: full-page redirect to the questionnaire
-          window.location.href = json.next;
+          // Home valuation: full-page redirect to the questionnaire, after the
+          // conversion has had its chance to send.
+          var hvNext = json.next;
+          if (window.kfTrackLead) window.kfTrackLead('resource-' + slug, function () { window.location.href = hvNext; });
+          else window.location.href = hvNext;
           return;
         } else if (json.next) {
           // Page magnets: open in a new tab so they don't lose context
@@ -801,12 +861,11 @@ document.querySelectorAll('form[data-resource]').forEach(function (rForm) {
 })();
 
 /* ── Contact Form (AJAX submit) ── */
-var form = document.querySelector('form[data-ajax]');
-if (form) {
+document.querySelectorAll('form[data-ajax]').forEach(function (form) {
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
     var btn = form.querySelector('.form-submit');
-    var status = document.getElementById('form-status');
+    var status = form.querySelector('.form-status') || document.getElementById('form-status');
     var originalLabel = btn.textContent;
     btn.disabled = true;
     btn.textContent = 'Sending...';
@@ -816,7 +875,7 @@ if (form) {
     new FormData(form).forEach(function (v, k) { data[k] = v; });
 
     // reCAPTCHA v3 token: form-notify rejects without it (loader is at top of file)
-    data.recaptcha_token = await waitForRecaptchaToken('contact');
+    data.recaptcha_token = await waitForRecaptchaToken((data.form_type || 'contact').replace(/[^A-Za-z_]/g, '_'));
 
     // Spread LAST so a same-named form field can't clobber the attribution.
     try { Object.assign(data, getSourceAttribution()); } catch (e) { console.warn('source-attr:', e); }
@@ -831,7 +890,10 @@ if (form) {
       // accepted the lead. form-notify can return 200 with accepted:false.
       var json = await res.json().catch(function () { return {}; });
       if (res.ok && json.success !== false && json.accepted !== false) {
-        window.location.href = '/thank-you/';
+        // This handler used to redirect without telling anything a lead had
+        // happened, so the contact page and showing requests never counted.
+        if (window.kfTrackLead) window.kfTrackLead(data.form_type || 'contact', function () { window.location.href = '/thank-you/'; });
+        else window.location.href = '/thank-you/';
       } else {
         if (status) { status.textContent = "We couldn't send that just now. Please call Kevin at 727-410-8599."; status.className = 'form-status error'; }
         btn.disabled = false;
@@ -843,4 +905,45 @@ if (form) {
       btn.textContent = originalLabel;
     }
   });
-}
+});
+
+/* ── Mobile Call / Text bar ──
+   Many buyers will text a stranger before they will call one, and the site
+   had no text option anywhere. 727-410-8599 is an AT&T mobile (Twilio line
+   type lookup 2026-12-03), so texts reach Kevin directly. Phones only; taps
+   are tracked by the tel:/sms: listener above. */
+(function () {
+  if (document.querySelector('.kf-callbar')) return;
+  var bar = document.createElement('div');
+  bar.className = 'kf-callbar';
+  bar.setAttribute('role', 'region');
+  bar.setAttribute('aria-label', 'Contact Kevin');
+  bar.innerHTML =
+    '<a href="tel:7274108599" class="kf-callbar-call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>Call Kevin</a>' +
+    '<a href="sms:+17274108599" class="kf-callbar-text"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Text Kevin</a>';
+  document.body.appendChild(bar);
+  document.body.classList.add('has-callbar');
+})();
+
+/* ── Homepage quick start: hero buttons pick the form's mode ── */
+(function () {
+  var f = document.querySelector('.quick-start-form');
+  if (!f) return;
+  var label = f.querySelector('label[for="qs-where"]');
+  var where = f.querySelector('#qs-where');
+  function sync() {
+    var buy = f.querySelector('input[name="form_type"]:checked').value === 'home-search';
+    if (label) label.textContent = buy ? label.dataset.buy : label.dataset.sell;
+    if (where) where.setAttribute('autocomplete', buy ? 'off' : 'street-address');
+  }
+  f.querySelectorAll('input[name="form_type"]').forEach(function (r) { r.addEventListener('change', sync); });
+  document.querySelectorAll('[data-quick]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var v = btn.dataset.quick === 'buy' ? 'home-search' : 'home-value-quick';
+      var r = f.querySelector('input[name="form_type"][value="' + v + '"]');
+      if (r) { r.checked = true; sync(); }
+      setTimeout(function () { var n = f.querySelector('#qs-first'); if (n) n.focus({ preventScroll: true }); }, 450);
+    });
+  });
+  sync();
+})();
