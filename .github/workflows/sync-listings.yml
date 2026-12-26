@@ -21,6 +21,8 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0    # the client-edit check below reads the editor's commits
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -59,6 +61,13 @@ jobs:
           if [ -n "$(git status --porcelain)" ]; then
             DATE=$(date -u +"%Y-%m-%d")
             git add listings.json listings/ images/listings/ index.html
+            # This job rewrites all of listings/index.html and the block between the
+            # LISTINGS_START and LISTINGS_END markers on index.html. Never commit a sync
+            # that takes out something Kevin put in through My AI Editor.
+            if ! python3 scripts/client_edit_guard.py --staged; then
+              echo "::error::The client-edit check did not pass (see the lines above): this sync would undo an edit made in My AI Editor, or main moved while the job ran. Nothing was committed. If it is an edit, put the client's text into scripts/sync_listings.py, then run the job again."
+              exit 1
+            fi
             git commit -m "Auto-sync Century 21 listings — ${DATE}"
             git push origin HEAD:main
             echo "Committed and pushed listing updates."
